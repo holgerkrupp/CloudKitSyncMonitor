@@ -91,7 +91,7 @@ import CloudKit
 ///         }
 ///     }
 ///
-@available(iOS 14.0, macCatalyst 14.0, OSX 12, tvOS 14.0, watchOS 7, *)
+@available(iOS 15.0, macCatalyst 15.0, OSX 12, tvOS 14.0, watchOS 7, *)
 public class SyncMonitor: ObservableObject {
     /// A singleton to use
     public static let shared = SyncMonitor()
@@ -613,6 +613,28 @@ public class SyncMonitor: ObservableObject {
                 return e
             }
             return nil
+        }
+        
+    }
+    
+    public func description(syncState: SyncState) -> String{
+        
+        var dateFormatter: DateFormatter = {
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateStyle = DateFormatter.Style.short
+            dateFormatter.timeStyle = DateFormatter.Style.short
+            return dateFormatter
+        }()
+        
+        switch syncState {
+        case .notStarted:
+            return String(localized: "Not started")
+        case .inProgress(started: let date):
+            return String(localized: "In progress since \(dateFormatter.string(from: date))")
+        case let .succeeded(started: _, ended: endDate):
+            return String(localized: "Suceeded at \(dateFormatter.string(from: endDate))")
+        case let .failed(started: _, ended: endDate, error: _):
+            return String(localized: "Failed at \(dateFormatter.string(from: endDate))")
         }
     }
 }
